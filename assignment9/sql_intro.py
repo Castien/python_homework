@@ -63,6 +63,14 @@ conn = sqlite3.connect("../db/magazines.db")
 # Run the program several times. 
 # View the database to ensure that you are creating the right information, without duplication.
 
+# Task 4: Write SQL Queries
+# Write a query to retrieve all information from the subscribers table.
+# Write a query to retrieve all magazines sorted by name.
+# Write a query to find magazines for a particular publisher, one of the publishers you created. 
+# This requires a JOIN.
+# Add these queries to your script. For each, print out all the rows returned by the query.
+
+
 conn.execute("PRAGMA foreign_keys = 1")
 
 
@@ -78,7 +86,6 @@ def add_publisher(conn, name):
         print(f"Publisher error: {e}")
 
 # magazine function
-
 def add_magazine(conn, name, publisher_name):
     try:
         result = conn.execute("SELECT * FROM magazines WHERE name = ?", (name,)).fetchone()
@@ -92,7 +99,6 @@ def add_magazine(conn, name, publisher_name):
         print(f"Magazine error: {e}")
 
 # subscriber function
-
 def add_subscriber(conn, name, address):
     try:
         result = conn.execute("""SELECT * FROM subscribers WHERE name = ? AND address = ?""", (name, address)).fetchone()
@@ -104,7 +110,6 @@ def add_subscriber(conn, name, address):
         print(f"Subscriber error: {e}")
 
 # subscription function
-
 def add_subscription(conn, magazine_name, subscriber_name,
                      expiration_date):
     try:
@@ -165,9 +170,28 @@ try:
     add_subscription(conn, "X-Men", "Wade Wilson", "2027-09-01")
     add_subscription(conn, "Green Lantern", "Wade Wilson", "2027-09-01")
     add_subscription(conn, "X-Men", "Peter Quill", "2027-09-01")
-	
+
+
     conn.commit()
     print("Tables created successfully")
+
+    # retrieve all subscribers
+    print("\nAll Subscribers:")
+    results = conn.execute("SELECT * FROM subscribers")
+    for row in results:
+        print(row)
+
+    # retrieve all magazines sorted
+    print("\nAll Magazines:")
+    results = conn.execute("SELECT * FROM magazines ORDER BY name")
+    for row in results:
+        print(row)
+
+    # find magazine by publisher
+    print("\nMagazines Published by Marvel Comics:")
+    results = conn.execute("""SELECT magazines.name, publishers.name FROM magazines JOIN publishers ON magazines.publisher_id = publishers.publisher_id WHERE publishers.name = 'Marvel Comics'""")
+    for row in results:
+        print(row)
 
 except sqlite3.Error as e:
     print(f"Database error: {e}")
