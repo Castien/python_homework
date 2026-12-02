@@ -24,23 +24,42 @@ import pandas as pd
 
 conn = sqlite3.connect("../db/lesson.db")
 
-# retrieve order information
-query = """SELECT line_items.line_item_id, line_items.quantity, products.product_id, products.product_name, products.price FROM line_items JOIN products ON line_items.product_id = products.product_id"""
+try:
+    # retrieve order information
+    query = """SELECT line_items.line_item_id, line_items.quantity, products.product_id, products.product_name, products.price FROM line_items JOIN products ON line_items.product_id = products.product_id"""
 
-df = pd.read_sql_query(query, conn)
-print(df.head())
+    df = pd.read_sql_query(query, conn)
 
-# calculating total price
-df['total'] = df['quantity'] * df['price']
-print(df.head())
+    print("Original DataFrame:")
+    print(df.head())
 
-#  group by product ID and counts
-summary = df.groupby('product_id').agg({'line_item_id': 'count', 'total': 'sum', 'product_name': 'first'})
-print(summary.head())
+    # calculating total price
+    df['total'] = df['quantity'] * df['price']
 
-# sort by product name
-summary = summary.sort_values('product_name')
-print(summary.head())
+    print("\nDataFrame with Total:")
+    print(df.head())
 
+    # group by product ID
+    summary = df.groupby('product_id').agg({ 'line_item_id': 'count', 'total': 'sum', 'product_name': 'first'})
 
+    print("\nGrouped DataFrame:")
+    print(summary.head())
 
+    # sort by product name
+    summary = summary.sort_values('product_name')
+
+    print("\nSorted DataFrame:")
+    print(summary.head())
+
+    # export to CSV
+    summary.to_csv("order_summary.csv")
+
+    print("\nCSV file created successfully")
+
+except sqlite3.Error as e:
+    print(f"Database error: {e}")
+
+finally:
+    conn.close()
+
+    
